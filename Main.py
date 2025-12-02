@@ -1547,88 +1547,67 @@ class BarangayApp:
         # Form section
         form_right = tk.Frame(form_frame, bg="#F5ECE0")
         form_right.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
-        form_right.grid_columnconfigure((0, 1, 2), weight=1)
+        form_right.grid_columnconfigure(0, weight=1)
 
         tk.Label(form_right, text="Add New Resident", font=("Arial", 16, "bold"), bg="#F5ECE0")\
-            .grid(row=0, column=0, columnspan=6, pady=10)
+            .grid(row=0, column=0, columnspan=2, pady=10)
 
         self.entries = {}
 
-        # (Label, key, widget type, required?, extra parameters)
-        fields = [
+        # Personal Information Section
+        personal_info_frame = ttk.LabelFrame(form_right, text="Personal Information", padding=(10, 5))
+        personal_info_frame.grid(row=1, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+        personal_info_frame.columnconfigure((1, 3), weight=1)
+
+        personal_fields = [
             ("First Name", "first_name", tk.Entry, True),
             ("Middle Name", "middle_name", tk.Entry, True),
             ("Last Name", "last_name", tk.Entry, True),
-            ("Suffix", "suffix", tk.Entry, False),  # OPTIONAL NOW
+            ("Suffix", "suffix", tk.Entry, False),
             ("Sex", "sex", ttk.Combobox, True, ["Male", "Female"]),
             ("Birthday", "birthday", DateEntry, True, {'date_pattern': 'yyyy-mm-dd'}),
             ("Place of Birth", "place_of_birth", tk.Entry, True),
             ("Citizenship", "citizenship", tk.Entry, True),
             ("Religion", "religion", tk.Entry, True),
             ("Contact Number", "contact_number", tk.Entry, True),
+            ("Civil Status", "civil_status", ttk.Combobox, True, ["Single", "Married", "Widowed", "Divorced"]),
+            ("Educational Attainment", "educational_attainment", tk.Entry, True),
+            ("Occupation", "occupation", tk.Entry, True),
+        ]
+        self.create_form_fields(personal_info_frame, personal_fields)
+
+        # Address Information Section
+        address_frame = ttk.LabelFrame(form_right, text="Address Information", padding=(10, 5))
+        address_frame.grid(row=2, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+        address_frame.columnconfigure((1, 3), weight=1)
+
+        address_fields = [
             ("Province", "province", tk.Entry, True),
             ("Municipality/City", "municipality_city", tk.Entry, True),
             ("Zipcode", "zipcode", tk.Entry, True),
             ("Barangay", "barangay", tk.Entry, True),
             ("Zone", "zone", tk.Entry, True),
             ("Street", "street", tk.Entry, True),
-            ("Educational Attainment", "educational_attainment", tk.Entry, True),
-            ("Occupation", "occupation", tk.Entry, True),
-            ("Civil Status", "civil_status", ttk.Combobox, True, ["Single", "Married", "Widowed", "Divorced"]),
+        ]
+        self.create_form_fields(address_frame, address_fields)
+
+        # Other Information Section
+        other_info_frame = ttk.LabelFrame(form_right, text="Other Information", padding=(10, 5))
+        other_info_frame.grid(row=3, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+        other_info_frame.columnconfigure((1, 3), weight=1)
+
+        other_fields = [
             ("Voter Status", "voter_status", ttk.Combobox, True, ["Yes", "No"]),
             ("Labor Status", "labor_status", ttk.Combobox, True, ["Employed", "Unemployed", "Self-Employed"]),
             ("PWD Status", "pwd_status", ttk.Combobox, True, ["Yes", "No"]),
             ("4Ps Member", "4ps_member", ttk.Combobox, True, ["Yes", "No"]),
             ("Life Status", "life_status", ttk.Combobox, True, ["Alive", "Deceased"])
         ]
-
-        # BUILD FORM FIELDS
-        for i, field in enumerate(fields):
-            label, key, widget_type, is_required, *extra = field
-
-            row = (i // 3) + 1
-            col = (i % 3)
-
-            # Label with red * for required
-            label_text = label + (" *" if is_required else "")
-            label_color = "red" if is_required else "black"
-
-            tk.Label(
-                form_right,
-                text=label_text,
-                font=("Arial", 11, "bold"),
-                fg=label_color,
-                bg="#F5ECE0"
-            ).grid(row=row, column=col*2, padx=(5, 2), pady=10, sticky="w")
-
-            # Create field widget
-            style = {"font": ("Arial", 10)}
-
-            if widget_type == ttk.Combobox:
-                entry = widget_type(form_right, values=extra[0], state="readonly", **style)
-
-            elif widget_type == DateEntry:
-                entry = widget_type(form_right, **style, **extra[0])
-
-            else:
-                entry = widget_type(form_right, **style)
-
-                entry.configure(
-                    highlightthickness=1,
-                    highlightbackground="#AAA",
-                    relief="groove",
-                    bd=2
-                )
-
-                if key != "suffix":   # suffix stays normal-case
-                    entry.bind("<KeyRelease>", force_uppercase)
-
-            entry.grid(row=row, column=col*2+1, padx=(2, 5), pady=10, sticky="ew")
-            self.entries[key] = entry
+        self.create_form_fields(other_info_frame, other_fields)
 
         # Buttons
         button_frame = tk.Frame(form_right, bg="#F5ECE0")
-        button_frame.grid(row=row+1, column=0, columnspan=6, pady=20)
+        button_frame.grid(row=4, column=0, columnspan=2, pady=20)
         button_frame.grid_columnconfigure((0, 1), weight=1)
 
         tk.Button(button_frame, text="Submit", font=("Arial", 11), bg="#28A745", fg="white",
@@ -1637,6 +1616,48 @@ class BarangayApp:
         tk.Button(button_frame, text="Back", font=("Arial", 11), bg="#00A8E8", fg="white",
                 command=self.show_residents).grid(row=0, column=1, padx=5, sticky="ew")
 
+    def create_form_fields(self, parent_frame, fields):
+        # Force uppercase function for text fields
+        def force_uppercase(event):
+            widget = event.widget
+            text = widget.get().upper()
+            widget.delete(0, tk.END)
+            widget.insert(0, text)
+
+        for i, field in enumerate(fields):
+            label, key, widget_type, is_required, *extra = field
+            row = i // 2
+            col = i % 2
+
+            label_text = label + (" *" if is_required else "")
+            label_color = "red" if is_required else "black"
+
+            tk.Label(
+                parent_frame,
+                text=label_text,
+                font=("Arial", 11, "bold"),
+                fg=label_color,
+                bg="#F5ECE0"
+            ).grid(row=row, column=col * 2, padx=(5, 2), pady=5, sticky="w")
+
+            style = {"font": ("Arial", 10)}
+            if widget_type == ttk.Combobox:
+                entry = widget_type(parent_frame, values=extra[0], state="readonly", **style)
+            elif widget_type == DateEntry:
+                entry = widget_type(parent_frame, **style, **extra[0])
+            else:
+                entry = widget_type(parent_frame, **style)
+                entry.configure(
+                    highlightthickness=1,
+                    highlightbackground="#AAA",
+                    relief="groove",
+                    bd=2
+                )
+                if key != "suffix":
+                    entry.bind("<KeyRelease>", force_uppercase)
+
+            entry.grid(row=row, column=col * 2 + 1, padx=(2, 5), pady=5, sticky="ew")
+            self.entries[key] = entry
 
     def update_profile_image(self):
         if not self.profile_label:
