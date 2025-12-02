@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1200</width>
+    <height>700</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Resident Records - Staff Only</string>
+  </property>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QVBoxLayout" name="centralLayout">
+    <item>
+     <widget class="QStackedWidget" name="stacked_widget">
+      <!-- Login Page -->
+      <widget class="QWidget" name="login_page">
+       <layout class="QHBoxLayout" name="loginPageLayout">
+        <item>
+         <widget class="QFrame" name="left_frame">
+          <property name="fixedWidth">
+           <number>600</number>
+          </property>
+          <layout class="QVBoxLayout" name="leftFrameLayout">
+           <item>
+            <widget class="QLabel" name="bg_label">
+             <property name="styleSheet">
+              <string>background-color: #00A8E8;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="logo_label">
+             <property name="geometry">
+              <rect>
+               <x>225</x>
+               <y>50</y>
+               <width>150</width>
+               <height>150</height>
+              </rect>
+             </property>
+             <property name="text">
+              <string>[Logo Missing]</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="title_label">
+             <property name="geometry">
+              <rect>
+               <x>50</x>
+               <y>250</y>
+               <width>300</width>
+               <height>50</height>
+              </rect>
+             </property>
+             <property name="text">
+              <string>Resident Records</string>
+             </property>
+             <property name="styleSheet">
+              <string>font: bold 24px; color: white;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="welcome_label">
+             <property name="geometry">
+              <rect>
+               <x>50</x>
+               <y>300</y>
+               <width>300</width>
+               <height>50</height>
+              </rect>
+             </property>
+             <property name="text">
+              <string>Welcome Back!</string>
+             </property>
+             <property name="styleSheet">
+              <string>font: 18px; color: white;</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="login_frame">
+          <property name="styleSheet">
+           <string>background-color: white; border: 2px solid black;</string>
+          </property>
+          <property name="fixedSize">
+           <size>
+            <width>300</width>
+            <height>300</height>
+           </size>
+          </property>
+          <layout class="QVBoxLayout" name="loginFrameLayout">
+           <item>
+            <widget class="QLabel" name="login_title">
+             <property name="text">
+              <string>Log in</string>
+             </property>
+             <property name="styleSheet">
+              <string>font: bold 16px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="username_label">
+             <property name="text">
+              <string>Username</string>
+             </property>
+             <property name="styleSheet">
+              <string>font: 12px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="username_input">
+             <property name="font">
+              <font>
+               <family>Arial</family>
+               <pointSize>12</pointSize>
+              </font>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="password_label">
+             <property name="text">
+              <string>Password</string>
+             </property>
+             <property name="styleSheet">
+              <string>font: 12px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="password_input">
+             <property name="echoMode">
+              <enum>QLineEdit::Password</enum>
+             </property>
+             <property name="font">
+              <font>
+               <family>Arial</family>
+               <pointSize>12</pointSize>
+              </font>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="show_password_check">
+             <property name="text">
+              <string>Show Password</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="remember_me_check">
+             <property name="text">
+              <string>Remember Me</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="forget_password_label">
+             <property name="text">
+              <string>Forget Password?</string>
+             </property>
+             <property name="styleSheet">
+              <string>color: blue;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="login_button">
+             <property name="text">
+              <string>Log in</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: #00A8E8; color: white; font: 12px;</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Main Page -->
+      <widget class="QWidget" name="main_page">
+       <layout class="QHBoxLayout" name="mainPageLayout">
+        <item>
+         <widget class="QFrame" name="sidebar">
+          <property name="fixedWidth">
+           <number>200</number>
+          </property>
+          <property name="styleSheet">
+           <string>background-color: #1A3C34;</string>
+          </property>
+          <layout class="QVBoxLayout" name="sidebarLayout">
+           <item>
+            <widget class="QLabel" name="menu_label">
+             <property name="text">
+              <string>Menu</string>
+             </property>
+             <property name="styleSheet">
+              <string>font: bold 14px; color: white;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="dashboard_button">
+             <property name="text">
+              <string>📊 Dashboard</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: white; color: #1A3C34; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="residents_button">
+             <property name="text">
+              <string>👥 Residents</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: #F28C38; color: white; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="maps_button">
+             <property name="text">
+              <string>🗺️ Maps</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: white; color: #1A3C34; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="scan_qr_button">
+             <property name="text">
+              <string>🔍 Scan QR</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: white; color: #1A3C34; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="profile_button">
+             <property name="text">
+              <string>👤 Profile</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: white; color: #1A3C34; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="settings_button">
+             <property name="text">
+              <string>⚙️ Settings</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: white; color: #1A3C34; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="logout_button">
+             <property name="text">
+              <string>🚪 Log Out</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: white; color: #1A3C34; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="help_button">
+             <property name="text">
+              <string>❓ Help</string>
+             </property>
+             <property name="styleSheet">
+              <string>background-color: white; color: #1A3C34; font: 10px;</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QWidget" name="main_content">
+          <layout class="QVBoxLayout" name="mainContentLayout">
+           <item>
+            <widget class="QFrame" name="header">
+             <property name="styleSheet">
+              <string>background-color: #F5ECE0;</string>
+             </property>
+             <layout class="QHBoxLayout" name="headerLayout">
+              <item>
+               <widget class="QLabel" name="header_title">
+                <property name="text">
+                 <string>Resident Records</string>
+                </property>
+                <property name="styleSheet">
+                 <string>font: bold 16px; color: white; background-color: #1A3C34;</string>
+                </property>
+               </widget>
+              </item>
+              <item alignment="Qt::AlignRight">
+               <widget class="QPushButton" name="menu_button">
+                <property name="text">
+                 <string>⋮</string>
+                </property>
+                <property name="styleSheet">
+                 <string>background-color: #1A3C34; color: white; font: 12px;</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="search_button">
+                <property name="text">
+                 <string>🔍</string>
+                </property>
+                <property name="styleSheet">
+                 <string>background-color: #1A3C34; color: white; font: 12px;</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="notification_button">
+                <property name="text">
+                 <string>🔔</string>
+                </property>
+                <property name="styleSheet">
+                 <string>background-color: #1A3C34; color: white; font: 12px;</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="user_label">
+                <property name="text">
+                 <string>John Doe\nSecretary | Staff</string>
+                </property>
+                <property name="styleSheet">
+                 <string>font: 10px; color: #1A3C34;</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="user_icon">
+                <property name="text">
+                 <string>👤</string>
+                </property>
+                <property name="styleSheet">
+                 <string>font: 20px;</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="content_frame">
+             <property name="styleSheet">
+              <string>background-color: #F5ECE0;</string>
+             </property>
+             <layout class="QVBoxLayout" name="contentFrameLayout"/>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
