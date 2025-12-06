@@ -29,7 +29,38 @@ class BarangayApp:
         self.active_page = None
         self.sidebar_buttons = {}
 
-
+        self.resident_form_fields = {
+            "Personal Information": [
+                ("First Name", "first_name", tk.Entry, True),
+                ("Middle Name", "middle_name", tk.Entry, True),
+                ("Last Name", "last_name", tk.Entry, True),
+                ("Suffix", "suffix", tk.Entry, False),
+                ("Sex", "sex", ttk.Combobox, True, ["Male", "Female"]),
+                ("Birthday", "birthday", DateEntry, True, {'date_pattern': 'yyyy-mm-dd'}),
+                ("Place of Birth", "place_of_birth", tk.Entry, True),
+                ("Citizenship", "citizenship", tk.Entry, True),
+                ("Religion", "religion", tk.Entry, True),
+                ("Contact Number", "contact_number", tk.Entry, True),
+                ("Civil Status", "civil_status", ttk.Combobox, True, ["Single", "Married", "Widowed", "Divorced"]),
+                ("Educational Attainment", "educational_attainment", tk.Entry, True),
+                ("Occupation", "occupation", tk.Entry, True),
+            ],
+            "Address Information": [
+                ("Province", "province", tk.Entry, True),
+                ("Municipality/City", "municipality_city", tk.Entry, True),
+                ("Zipcode", "zipcode", tk.Entry, True),
+                ("Barangay", "barangay", tk.Entry, True),
+                ("Zone", "zone", tk.Entry, True),
+                ("Street", "street", tk.Entry, True),
+            ],
+            "Other Information": [
+                ("Voter Status", "voter_status", ttk.Combobox, True, ["Yes", "No"]),
+                ("Labor Status", "labor_status", ttk.Combobox, True, ["Employed", "Unemployed", "Self-Employed"]),
+                ("PWD Status", "pwd_status", ttk.Combobox, True, ["Yes", "No"]),
+                ("4Ps Member", "4ps_member", ttk.Combobox, True, ["Yes", "No"]),
+                ("Life Status", "life_status", ttk.Combobox, True, ["Alive", "Deceased"])
+            ]
+        }
 
         # Style configuration
         self.style = ttk.Style()
@@ -135,6 +166,18 @@ class BarangayApp:
         self.clear_window()
         self.root.configure(bg="#F5ECE0")
 
+        # Center the window
+        window_width = 800
+        window_height = 600
+        screen_width = self.root.winfo_screenwidth()
+        screen_height = self.root.winfo_screenheight()
+        center_x = int(screen_width/2 - window_width / 2)
+        center_y = int(screen_height/2 - window_height / 2)
+        self.root.geometry(f'{window_width}x{window_height}+{center_x}+{center_y}')
+
+        self.root.resizable(False, False)
+        self.root.state('normal')
+
         # Center layout
         container = tk.Frame(self.root, bg="#F5ECE0")
         container.pack(expand=True)
@@ -171,9 +214,14 @@ class BarangayApp:
                     command=self.toggle_password).pack(anchor="w", pady=(0, 10))
 
         # Login Button
-        tk.Button(card, text="Login", font=("Arial", 12, "bold"), bg="#28A745", fg="white",
-                activebackground="#218838", relief="flat", height=2,
-                command=self.login).pack(fill="x", pady=10)
+        login_button = tk.Button(card, text="Login", font=("Arial", 12, "bold"), bg="#28A745", fg="white",
+                                 activebackground="#218838", relief="flat", height=2,
+                                 command=self.login)
+        login_button.pack(fill="x", pady=10)
+
+        # Bind Enter key to login
+        self.username_entry.bind("<Return>", self.login)
+        self.password_entry.bind("<Return>", self.login)
 
         # Footer links
         footer = tk.Frame(card, bg="white")
@@ -189,7 +237,7 @@ class BarangayApp:
     def toggle_password(self):
         self.password_entry.config(show="" if self.show_password_var.get() else "*")
 
-    def login(self):
+    def login(self, event=None):
         username = self.username_entry.get().strip()
         password = hashlib.sha256(self.password_entry.get().encode()).hexdigest()
 
@@ -245,6 +293,8 @@ class BarangayApp:
     def show_main_screen(self):
         self.clear_window()
         self.root.configure(bg="#F5ECE0")
+        self.root.state('zoomed')
+        self.root.resizable(True, True)
 
         self.root.grid_rowconfigure(0, weight=0)
         self.root.grid_rowconfigure(1, weight=1)
@@ -391,74 +441,67 @@ class BarangayApp:
         self.clear_window(self.content_frame)
 
         settings_frame = tk.Frame(self.content_frame, bg="#F5ECE0")
-        settings_frame.pack(padx=20, pady=20, fill="both", expand=True)
-        settings_frame.grid_rowconfigure((0, 1, 2, 3, 4, 5, 6, 7), weight=1)
+        settings_frame.grid(row=0, column=0, padx=20, pady=20, sticky="nsew")
+        self.content_frame.grid_rowconfigure(0, weight=1)
+        self.content_frame.grid_columnconfigure(0, weight=1)
+
         settings_frame.grid_columnconfigure(0, weight=1)
 
-        tk.Label(settings_frame, text="User Settings", font=("Arial", 16, "bold"), bg="#F5ECE0").pack(anchor="center", pady=10)
-        tk.Label(settings_frame, text=f"{self.current_user['fname']} {self.current_user['mname']} {self.current_user['lname']} | {self.current_user['occupation']}",
-                font=("Arial", 14), bg="#F5ECE0").pack(anchor="w", pady=5)
+        tk.Label(settings_frame, text="User Settings", font=("Arial", 16, "bold"), bg="#F5ECE0").grid(row=0, column=0, pady=(0, 20))
 
-        form_frame = tk.Frame(settings_frame, bg="#F5ECE0")
-        form_frame.pack(padx=20, pady=10, fill="x")
-        form_frame.grid_columnconfigure(1, weight=1)
+        # Use a LabelFrame for better organization
+        form_container = ttk.LabelFrame(settings_frame, text="User Details", padding=(15, 10))
+        form_container.grid(row=1, column=0, sticky="ew")
+        form_container.grid_columnconfigure(1, weight=1)
 
-        # First Name
-        tk.Label(form_frame, text="First Name:", font=("Arial", 11), bg="#F5ECE0").grid(row=0, column=0, sticky="w", padx=5, pady=5)
-        fname_entry = tk.Entry(form_frame, font=("Arial", 10))
-        fname_entry.insert(0, self.current_user['fname'])
-        fname_entry.grid(row=0, column=1, sticky="ew", padx=5, pady=5)
+        # Field definitions
+        fields = [
+            ("First Name:", self.current_user['fname']),
+            ("Middle Name:", self.current_user['mname']),
+            ("Last Name:", self.current_user['lname']),
+            ("Username:", self.current_user['username'])
+        ]
 
-        # Middle Name
-        tk.Label(form_frame, text="Middle Name:", font=("Arial", 11), bg="#F5ECE0").grid(row=1, column=0, sticky="w", padx=5, pady=5)
-        mname_entry = tk.Entry(form_frame, font=("Arial", 10))
-        mname_entry.insert(0, self.current_user['mname'])
-        mname_entry.grid(row=1, column=1, sticky="ew", padx=5, pady=5)
+        entries = {}
+        for i, (text, value) in enumerate(fields):
+            tk.Label(form_container, text=text, font=("Arial", 11)).grid(row=i, column=0, sticky="w", padx=5, pady=8)
+            entry = ttk.Entry(form_container, font=("Arial", 11))
+            entry.insert(0, value)
+            entry.grid(row=i, column=1, sticky="ew", padx=5, pady=8)
+            entries[text.split(":")[0].lower().replace(" ", "_")] = entry
 
-        # Last Name
-        tk.Label(form_frame, text="Last Name:", font=("Arial", 11), bg="#F5ECE0").grid(row=2, column=0, sticky="w", padx=5, pady=5)
-        lname_entry = tk.Entry(form_frame, font=("Arial", 10))
-        lname_entry.insert(0, self.current_user['lname'])
-        lname_entry.grid(row=2, column=1, sticky="ew", padx=5, pady=5)
+        # Password fields
+        tk.Label(form_container, text="New Password:", font=("Arial", 11)).grid(row=len(fields), column=0, sticky="w", padx=5, pady=8)
+        password_entry = ttk.Entry(form_container, font=("Arial", 11), show="*")
+        password_entry.grid(row=len(fields), column=1, sticky="ew", padx=5, pady=8)
 
-        # Username
-        tk.Label(form_frame, text="Username:", font=("Arial", 11), bg="#F5ECE0").grid(row=3, column=0, sticky="w", padx=5, pady=5)
-        username_entry = tk.Entry(form_frame, font=("Arial", 10))
-        username_entry.insert(0, self.current_user['username'])
-        username_entry.grid(row=3, column=1, sticky="ew", padx=5, pady=5)
-
-        # New Password
-        tk.Label(form_frame, text="New Password:", font=("Arial", 11), bg="#F5ECE0").grid(row=4, column=0, sticky="w", padx=5, pady=5)
-        password_entry = tk.Entry(form_frame, font=("Arial", 10), show="*")
-        password_entry.grid(row=4, column=1, sticky="ew", padx=5, pady=5)
-
-        # Confirm New Password
-        tk.Label(form_frame, text="Confirm New Password:", font=("Arial", 11), bg="#F5ECE0").grid(row=5, column=0, sticky="w", padx=5, pady=5)
-        confirm_password_entry = tk.Entry(form_frame, font=("Arial", 10), show="*")
-        confirm_password_entry.grid(row=5, column=1, sticky="ew", padx=5, pady=5)
+        tk.Label(form_container, text="Confirm New Password:", font=("Arial", 11)).grid(row=len(fields) + 1, column=0, sticky="w", padx=5, pady=8)
+        confirm_password_entry = ttk.Entry(form_container, font=("Arial", 11), show="*")
+        confirm_password_entry.grid(row=len(fields) + 1, column=1, sticky="ew", padx=5, pady=8)
 
         # Show Password Checkbox
         show_password_var = tk.BooleanVar()
-        tk.Checkbutton(form_frame, text="Show Password", variable=show_password_var,
-                    command=lambda: [password_entry.config(show="" if show_password_var.get() else "*"),
-                                    confirm_password_entry.config(show="" if show_password_var.get() else "*")],
-                    bg="#F5ECE0", font=("Arial", 10)).grid(row=6, column=0, columnspan=2, pady=5, sticky="w")
+        show_password_check = ttk.Checkbutton(form_container, text="Show Password", variable=show_password_var,
+                                            command=lambda: [
+                                                password_entry.config(show="" if show_password_var.get() else "*"),
+                                                confirm_password_entry.config(show="" if show_password_var.get() else "*")
+                                            ])
+        show_password_check.grid(row=len(fields) + 2, column=0, columnspan=2, pady=10, sticky="w")
 
         def update_user_settings():
-            fname = fname_entry.get().strip()
-            mname = mname_entry.get().strip()
-            lname = lname_entry.get().strip()
-            new_username = username_entry.get().strip()
+            fname = entries['first_name'].get().strip()
+            mname = entries['middle_name'].get().strip()
+            lname = entries['last_name'].get().strip()
+            new_username = entries['username'].get().strip()
             new_password = password_entry.get().strip()
             confirm_password = confirm_password_entry.get().strip()
 
-            # Validation
             if not all([fname, mname, lname, new_username]):
-                messagebox.showerror("Error", "All name fields and username are required")
+                messagebox.showerror("Error", "All name fields and username are required.")
                 return
 
             if new_password != confirm_password:
-                messagebox.showerror("Error", "Passwords do not match")
+                messagebox.showerror("Error", "Passwords do not match.")
                 return
 
             try:
@@ -472,20 +515,27 @@ class BarangayApp:
                         c.execute('UPDATE users SET fname = ?, mname = ?, lname = ?, username = ? WHERE id = ?',
                                 (fname, mname, lname, new_username, self.current_user['id']))
                     conn.commit()
-                # Update current_user dictionary
-                self.current_user['fname'] = fname
-                self.current_user['mname'] = mname
-                self.current_user['lname'] = lname
-                self.current_user['username'] = new_username
-                messagebox.showinfo("Success", "Settings updated successfully")
-                self.show_main_screen()
-            except sqlite3.Error as e:
-                messagebox.showerror("Error", f"Failed to update settings: {str(e)}")
 
-        tk.Button(form_frame, text="Update", font=("Arial", 11), bg="#28A745", fg="white",
-                command=update_user_settings).grid(row=7, column=0, columnspan=2, pady=10, sticky="ew")
-        tk.Button(form_frame, text="Back", font=("Arial", 11), bg="#00A8E8", fg="white",
-                command=self.show_main_screen).grid(row=8, column=0, columnspan=2, pady=5, sticky="ew")
+                self.current_user.update({
+                    'fname': fname, 'mname': mname, 'lname': lname, 'username': new_username
+                })
+                messagebox.showinfo("Success", "Settings updated successfully.")
+                self.show_main_screen()
+            except sqlite3.IntegrityError:
+                messagebox.showerror("Error", f"Username '{new_username}' already exists.")
+            except sqlite3.Error as e:
+                messagebox.showerror("Database Error", f"Failed to update settings: {str(e)}")
+
+        # Action Buttons
+        button_frame = tk.Frame(settings_frame, bg="#F5ECE0")
+        button_frame.grid(row=2, column=0, pady=20, sticky="ew")
+        button_frame.grid_columnconfigure((0, 1), weight=1)
+
+        ttk.Button(button_frame, text="Update", command=update_user_settings, style="TButton")\
+            .grid(row=0, column=0, padx=5, pady=5, sticky="ew")
+
+        ttk.Button(button_frame, text="Back", command=self.show_main_screen, style="TButton")\
+            .grid(row=0, column=1, padx=5, pady=5, sticky="ew")
 
     def show_account_management(self):
         self.clear_window(self.content_frame)
@@ -1152,6 +1202,7 @@ class BarangayApp:
 
                             # Construct resident data dictionary
                             resident_data = {
+                                'id': resident[0],
                                 'id_card_no': resident[25] or '',
                                 'name': f"{resident[1] or ''} {resident[2] or ''} {resident[3] or ''} {resident[4] or ''}".strip(),
                                 'sex': resident[5] or '',
@@ -1305,6 +1356,7 @@ class BarangayApp:
 
                     # Construct resident data dictionary
                     resident_data = {
+                        'id': resident[0],
                         'id_card_no': resident[25] or '',
                         'name': f"{resident[1] or ''} {resident[2] or ''} {resident[3] or ''} {resident[4] or ''}".strip(),
                         'sex': resident[5] or '',
@@ -1394,6 +1446,7 @@ class BarangayApp:
 
                     # Map resident data to dictionary, handling None values
                     resident_data = {
+                        'id': resident[0],
                         'id_card_no': resident[25] or '',
                         'name': f"{resident[1] or ''} {resident[2] or ''} {resident[3] or ''} {resident[4] or ''}".strip(),
                         'sex': resident[5] or '',
@@ -1447,6 +1500,8 @@ class BarangayApp:
             except (FileNotFoundError, Exception):
                 tk.Label(profile_frame, text="👤", font=("Arial", 50), bg="#F5ECE0").grid(row=0, column=0, pady=10)
 
+        resident_id = resident_data.get('id')
+
         tk.Button(profile_frame, text="📷 Capture Photo", font=("Arial", 11), bg="#00A8E8", fg="white",
                 command=lambda: self.capture_photo(resident_id=resident_id)).grid(row=1, column=0, pady=5, padx=10, sticky="ew")
         tk.Button(profile_frame, text="📎 Upload Photo", font=("Arial", 11), bg="#00A8E8", fg="white",
@@ -1454,65 +1509,171 @@ class BarangayApp:
 
         form_right = tk.Frame(view_frame, bg="#F5ECE0")
         form_right.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
-        form_right.grid_columnconfigure((0, 1, 2), weight=1)
+        form_right.grid_columnconfigure(0, weight=1)
 
-        tk.Label(form_right, text="Resident Details", font=("Arial", 16, "bold"), bg="#F5ECE0").grid(row=0, column=0, columnspan=6, pady=10)
+        tk.Label(form_right, text="Resident Details", font=("Arial", 16, "bold"), bg="#F5ECE0").grid(row=0, column=0, columnspan=2, pady=10)
 
-        basic_fields = [
-            ("Full Name", resident_data.get('name', '')),
-            ("Sex", resident_data.get('sex', '')),
-            ("Birthdate", resident_data.get('bday', '')),
-            ("Place of Birth", resident_data.get('pob', '')),
-            ("Citizenship", resident_data.get('citizenship', '')),
-            ("Religion", resident_data.get('religion', '')),
+        # Helper function to create field labels
+        def _create_view_field(parent, row, col, label, value):
+            tk.Label(parent, text=label + ":", font=("Arial", 11, "bold"), bg="#F5ECE0").grid(row=row, column=col * 2, padx=5, pady=2, sticky="w")
+            tk.Label(parent, text=value or "N/A", font=("Arial", 11), bg="#F5ECE0", wraplength=200).grid(row=row, column=col * 2 + 1, padx=5, pady=2, sticky="w")
+
+        # Personal Information Section
+        personal_info_frame = ttk.LabelFrame(form_right, text="Personal Information", padding=(10, 5))
+        personal_info_frame.grid(row=1, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+        personal_info_frame.columnconfigure((1, 3), weight=1)
+
+        personal_fields = [
+            ("Full Name", resident_data.get('name', '')), ("Sex", resident_data.get('sex', '')),
+            ("Birthdate", resident_data.get('bday', '')), ("Place of Birth", resident_data.get('pob', '')),
+            ("Citizenship", resident_data.get('citizenship', '')), ("Religion", resident_data.get('religion', '')),
             ("Contact Number", resident_data.get('contact', ''))
         ]
-        for i, (label, value) in enumerate(basic_fields):
-            row = (i // 3) + 1
-            col = (i % 3)
-            tk.Label(form_right, text=label + ":", font=("Arial", 11, "bold"), bg="#F5ECE0").grid(row=row, column=col*2, padx=5, pady=5, sticky="w")
-            tk.Label(form_right, text=value or "N/A", font=("Arial", 11), bg="#F5ECE0", wraplength=200).grid(row=row, column=col*2+1, padx=5, pady=5, sticky="w")
+        for i, (label, value) in enumerate(personal_fields):
+            _create_view_field(personal_info_frame, i // 2, i % 2, label, value)
 
-        tk.Label(form_right, text="Address", font=("Arial", 14, "bold"), bg="#F5ECE0").grid(row=4, column=0, columnspan=6, pady=10)
+        # Address Information Section
+        address_frame = ttk.LabelFrame(form_right, text="Address Information", padding=(10, 5))
+        address_frame.grid(row=2, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+        address_frame.columnconfigure((1, 3), weight=1)
+
         address_fields = [
-            ("Province", resident_data.get('province', '')),
-            ("Municipality/City", resident_data.get('mun', '')),
-            ("Zipcode", resident_data.get('zipcode', '')),
-            ("Barangay", resident_data.get('brgy', '')),
-            ("Zone", resident_data.get('zone', '')),
-            ("Street", resident_data.get('street', ''))
+            ("Province", resident_data.get('province', '')), ("Municipality/City", resident_data.get('mun', '')),
+            ("Zipcode", resident_data.get('zipcode', '')), ("Barangay", resident_data.get('brgy', '')),
+            ("Zone", resident_data.get('zone', '')), ("Street", resident_data.get('street', ''))
         ]
         for i, (label, value) in enumerate(address_fields):
-            row = (i // 3) + 5
-            col = (i % 3)
-            tk.Label(form_right, text=label + ":", font=("Arial", 11, "bold"), bg="#F5ECE0").grid(row=row, column=col*2, padx=5, pady=5, sticky="w")
-            tk.Label(form_right, text=value or "N/A", font=("Arial", 11), bg="#F5ECE0", wraplength=200).grid(row=row, column=col*2+1, padx=5, pady=5, sticky="w")
+            _create_view_field(address_frame, i // 2, i % 2, label, value)
 
-        tk.Label(form_right, text="Personal Status", font=("Arial", 14, "bold"), bg="#F5ECE0").grid(row=7, column=0, columnspan=6, pady=10)
+        # Other Information Section
+        status_frame = ttk.LabelFrame(form_right, text="Personal Status", padding=(10, 5))
+        status_frame.grid(row=3, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+        status_frame.columnconfigure((1, 3), weight=1)
+
         status_fields = [
-            ("Educational Attainment", resident_data.get('educational', '')),
-            ("Occupation", resident_data.get('occupation', '')),
-            ("Civil Status", resident_data.get('civil_status', '')),
-            ("Voter Status", resident_data.get('voter_status', '')),
-            ("Labor Status", resident_data.get('labor_status', '')),
-            ("PWD Status", resident_data.get('pwd_status', '')),
-            ("4Ps Member", resident_data.get('four_p', '')),
-            ("Life Status", resident_data.get('status', ''))
+            ("Educational Attainment", resident_data.get('educational', '')), ("Occupation", resident_data.get('occupation', '')),
+            ("Civil Status", resident_data.get('civil_status', '')), ("Voter Status", resident_data.get('voter_status', '')),
+            ("Labor Status", resident_data.get('labor_status', '')), ("PWD Status", resident_data.get('pwd_status', '')),
+            ("4Ps Member", resident_data.get('four_p', '')), ("Life Status", resident_data.get('status', ''))
         ]
         for i, (label, value) in enumerate(status_fields):
-            row = (i // 3) + 8
-            col = (i % 3)
-            tk.Label(form_right, text=label + ":", font=("Arial", 11, "bold"), bg="#F5ECE0").grid(row=row, column=col*2, padx=5, pady=5, sticky="w")
-            tk.Label(form_right, text=value or "N/A", font=("Arial", 11), bg="#F5ECE0", wraplength=200).grid(row=row, column=col*2+1, padx=5, pady=5, sticky="w")
+            _create_view_field(status_frame, i // 2, i % 2, label, value)
 
+        # Action Buttons
         button_frame = tk.Frame(form_right, bg="#F5ECE0")
-        button_frame.grid(row=10, column=0, columnspan=6, pady=20)
-        button_frame.grid_columnconfigure((0, 1), weight=1)
+        button_frame.grid(row=4, column=0, columnspan=2, pady=20, sticky="ew")
+        button_frame.grid_columnconfigure(0, weight=1)
+        button_frame.grid_columnconfigure(1, weight=1)
+
         tk.Button(button_frame, text="Update", font=("Arial", 11), bg="#28A745", fg="white",
-                command=lambda: messagebox.showinfo("Update", "Update not implemented")).grid(row=0, column=0, padx=5, sticky="ew")
+                command=lambda: self.show_edit_resident(resident_id)).grid(row=0, column=0, padx=5, sticky="ew")
         tk.Button(button_frame, text="Close", font=("Arial", 11), bg="#00A8E8", fg="white",
                 command=view_window.destroy).grid(row=0, column=1, padx=5, sticky="ew")
-    
+
+    def show_edit_resident(self, resident_id):
+        edit_window = tk.Toplevel(self.root)
+        edit_window.title("Edit Resident")
+        edit_window.geometry("800x600")
+        edit_window.configure(bg="#F5ECE0")
+
+        form_frame = tk.Frame(edit_window, bg="#F5ECE0")
+        form_frame.pack(padx=10, pady=10, fill="both", expand=True)
+        form_frame.grid_columnconfigure(0, weight=1)
+
+        tk.Label(form_frame, text="Edit Resident", font=("Arial", 16, "bold"), bg="#F5ECE0").grid(row=0, column=0, columnspan=2, pady=10)
+
+        entries = {}
+        row_offset = 1
+        for section, fields in self.resident_form_fields.items():
+            frame = ttk.LabelFrame(form_frame, text=section, padding=(10, 5))
+            frame.grid(row=row_offset, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+            frame.columnconfigure((1, 3), weight=1)
+            entries.update(self.create_form_fields(frame, fields))
+            row_offset += 1
+
+        button_frame = tk.Frame(form_frame, bg="#F5ECE0")
+        button_frame.grid(row=row_offset, column=0, columnspan=2, pady=20)
+        button_frame.grid_columnconfigure((0, 1), weight=1)
+        tk.Button(button_frame, text="Save", font=("Arial", 11), bg="#28A745", fg="white",
+                command=lambda: self.update_resident(resident_id, edit_window, entries)).grid(row=0, column=0, padx=5, sticky="ew")
+        tk.Button(button_frame, text="Cancel", font=("Arial", 11), bg="#DC3545", fg="white",
+                command=edit_window.destroy).grid(row=0, column=1, padx=5, sticky="ew")
+
+        try:
+            with sqlite3.connect('barangay.db') as conn:
+                c = conn.cursor()
+                c.execute('SELECT * FROM residents WHERE id = ?', (resident_id,))
+                resident = c.fetchone()
+                if not resident:
+                    messagebox.showerror("Error", "Resident not found")
+                    edit_window.destroy()
+                    return
+        except sqlite3.Error as e:
+            messagebox.showerror("Error", f"Failed to load resident: {str(e)}")
+            edit_window.destroy()
+            return
+
+        # Pre-fill the form
+        field_map = {
+            "first_name": 1, "middle_name": 2, "last_name": 3, "suffix": 4, "sex": 5, "birthday": 6,
+            "place_of_birth": 7, "religion": 8, "citizenship": 9, "street": 10, "zone": 11,
+            "barangay": 12, "municipality_city": 13, "province": 14, "zipcode": 15, "contact_number": 16,
+            "educational_attainment": 17, "occupation": 18, "civil_status": 19, "labor_status": 20,
+            "voter_status": 21, "pwd_status": 22, "4ps_member": 23, "life_status": 24
+        }
+        for key, index in field_map.items():
+            if key in entries:
+                if isinstance(entries[key], ttk.Combobox):
+                    entries[key].set(resident[index])
+                elif isinstance(entries[key], DateEntry):
+                    entries[key].set_date(resident[index])
+                else:
+                    entries[key].delete(0, tk.END)
+                    entries[key].insert(0, resident[index])
+
+    def update_resident(self, resident_id, edit_window, entries):
+        data = {key: entry.get().strip() for key, entry in entries.items()}
+        required_fields = [
+            "first_name", "middle_name", "last_name", "sex", "birthday",
+            "place_of_birth", "citizenship", "religion", "contact_number", "province",
+            "municipality_city", "zipcode", "barangay", "zone", "street",
+            "educational_attainment", "occupation", "civil_status", "voter_status",
+            "labor_status", "pwd_status", "4ps_member", "life_status"
+        ]
+
+        for field in required_fields:
+            if not data.get(field):
+                messagebox.showerror("Error", f"{field.replace('_', ' ').title()} is required", parent=edit_window)
+                return
+
+        try:
+            with sqlite3.connect('barangay.db') as conn:
+                c = conn.cursor()
+                c.execute('''
+                    UPDATE residents SET
+                        fname=?, mname=?, lname=?, suffix=?, sex=?, bday=?, pob=?, religion=?, citizenship=?,
+                        street=?, zone=?, brgy=?, mun=?, province=?, zipcode=?, contact=?, educational=?,
+                        occupation=?, civil_status=?, labor_status=?, voter_status=?, pwd_status=?,
+                        four_p=?, status=?
+                    WHERE id=?
+                ''', (
+                    data['first_name'], data['middle_name'], data['last_name'], data['suffix'],
+                    data['sex'], data['birthday'], data['place_of_birth'], data['religion'],
+                    data['citizenship'], data['street'], data['zone'], data['barangay'],
+                    data['municipality_city'], data['province'], data['zipcode'],
+                    data['contact_number'], data['educational_attainment'], data['occupation'],
+                    data['civil_status'], data['labor_status'], data['voter_status'],
+                    data['pwd_status'], data['4ps_member'], data['life_status'],
+                    resident_id
+                ))
+                conn.commit()
+            messagebox.showinfo("Success", "Resident updated successfully")
+            edit_window.destroy()
+            self.load_residents()
+            self.show_residents()
+        except sqlite3.Error as e:
+            messagebox.showerror("Error", f"Failed to update resident: {str(e)}", parent=edit_window)
+
     def show_add_resident(self):
         self.clear_window(self.content_frame)
 
@@ -1547,96 +1708,75 @@ class BarangayApp:
         # Form section
         form_right = tk.Frame(form_frame, bg="#F5ECE0")
         form_right.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
-        form_right.grid_columnconfigure((0, 1, 2), weight=1)
+        form_right.grid_columnconfigure(0, weight=1)
 
         tk.Label(form_right, text="Add New Resident", font=("Arial", 16, "bold"), bg="#F5ECE0")\
-            .grid(row=0, column=0, columnspan=6, pady=10)
+            .grid(row=0, column=0, columnspan=2, pady=10)
 
-        self.entries = {}
+        entries = {}
+        row_offset = 1
+        for section, fields in self.resident_form_fields.items():
+            frame = ttk.LabelFrame(form_right, text=section, padding=(10, 5))
+            frame.grid(row=row_offset, column=0, columnspan=2, padx=5, pady=5, sticky="ew")
+            frame.columnconfigure((1, 3), weight=1)
+            entries.update(self.create_form_fields(frame, fields))
+            row_offset += 1
 
-        # (Label, key, widget type, required?, extra parameters)
-        fields = [
-            ("First Name", "first_name", tk.Entry, True),
-            ("Middle Name", "middle_name", tk.Entry, True),
-            ("Last Name", "last_name", tk.Entry, True),
-            ("Suffix", "suffix", tk.Entry, False),  # OPTIONAL NOW
-            ("Sex", "sex", ttk.Combobox, True, ["Male", "Female"]),
-            ("Birthday", "birthday", DateEntry, True, {'date_pattern': 'yyyy-mm-dd'}),
-            ("Place of Birth", "place_of_birth", tk.Entry, True),
-            ("Citizenship", "citizenship", tk.Entry, True),
-            ("Religion", "religion", tk.Entry, True),
-            ("Contact Number", "contact_number", tk.Entry, True),
-            ("Province", "province", tk.Entry, True),
-            ("Municipality/City", "municipality_city", tk.Entry, True),
-            ("Zipcode", "zipcode", tk.Entry, True),
-            ("Barangay", "barangay", tk.Entry, True),
-            ("Zone", "zone", tk.Entry, True),
-            ("Street", "street", tk.Entry, True),
-            ("Educational Attainment", "educational_attainment", tk.Entry, True),
-            ("Occupation", "occupation", tk.Entry, True),
-            ("Civil Status", "civil_status", ttk.Combobox, True, ["Single", "Married", "Widowed", "Divorced"]),
-            ("Voter Status", "voter_status", ttk.Combobox, True, ["Yes", "No"]),
-            ("Labor Status", "labor_status", ttk.Combobox, True, ["Employed", "Unemployed", "Self-Employed"]),
-            ("PWD Status", "pwd_status", ttk.Combobox, True, ["Yes", "No"]),
-            ("4Ps Member", "4ps_member", ttk.Combobox, True, ["Yes", "No"]),
-            ("Life Status", "life_status", ttk.Combobox, True, ["Alive", "Deceased"])
-        ]
+        # Buttons
+        button_frame = tk.Frame(form_right, bg="#F5ECE0")
+        button_frame.grid(row=row_offset, column=0, columnspan=2, pady=20)
+        button_frame.grid_columnconfigure((0, 1), weight=1)
 
-        # BUILD FORM FIELDS
+        tk.Button(button_frame, text="Submit", font=("Arial", 11), bg="#28A745", fg="white",
+                command=lambda: self.add_resident(entries)).grid(row=0, column=0, padx=5, sticky="ew")
+
+        tk.Button(button_frame, text="Back", font=("Arial", 11), bg="#00A8E8", fg="white",
+                command=self.show_residents).grid(row=0, column=1, padx=5, sticky="ew")
+
+    def create_form_fields(self, parent_frame, fields):
+        entries = {}
+        # Force uppercase function for text fields
+        def force_uppercase(event):
+            widget = event.widget
+            text = widget.get().upper()
+            widget.delete(0, tk.END)
+            widget.insert(0, text)
+
         for i, field in enumerate(fields):
             label, key, widget_type, is_required, *extra = field
+            row = i // 2
+            col = i % 2
 
-            row = (i // 3) + 1
-            col = (i % 3)
-
-            # Label with red * for required
             label_text = label + (" *" if is_required else "")
             label_color = "red" if is_required else "black"
 
             tk.Label(
-                form_right,
+                parent_frame,
                 text=label_text,
                 font=("Arial", 11, "bold"),
                 fg=label_color,
                 bg="#F5ECE0"
-            ).grid(row=row, column=col*2, padx=(5, 2), pady=10, sticky="w")
+            ).grid(row=row, column=col * 2, padx=(5, 2), pady=5, sticky="w")
 
-            # Create field widget
             style = {"font": ("Arial", 10)}
-
             if widget_type == ttk.Combobox:
-                entry = widget_type(form_right, values=extra[0], state="readonly", **style)
-
+                entry = widget_type(parent_frame, values=extra[0], state="readonly", **style)
             elif widget_type == DateEntry:
-                entry = widget_type(form_right, **style, **extra[0])
-
+                entry = widget_type(parent_frame, **style, **extra[0])
             else:
-                entry = widget_type(form_right, **style)
-
+                entry = widget_type(parent_frame, **style)
                 entry.configure(
                     highlightthickness=1,
                     highlightbackground="#AAA",
                     relief="groove",
                     bd=2
                 )
-
-                if key != "suffix":   # suffix stays normal-case
+                if key != "suffix":
                     entry.bind("<KeyRelease>", force_uppercase)
 
-            entry.grid(row=row, column=col*2+1, padx=(2, 5), pady=10, sticky="ew")
-            self.entries[key] = entry
-
-        # Buttons
-        button_frame = tk.Frame(form_right, bg="#F5ECE0")
-        button_frame.grid(row=row+1, column=0, columnspan=6, pady=20)
-        button_frame.grid_columnconfigure((0, 1), weight=1)
-
-        tk.Button(button_frame, text="Submit", font=("Arial", 11), bg="#28A745", fg="white",
-                command=self.add_resident).grid(row=0, column=0, padx=5, sticky="ew")
-
-        tk.Button(button_frame, text="Back", font=("Arial", 11), bg="#00A8E8", fg="white",
-                command=self.show_residents).grid(row=0, column=1, padx=5, sticky="ew")
-
+            entry.grid(row=row, column=col * 2 + 1, padx=(2, 5), pady=5, sticky="ew")
+            entries[key] = entry
+        return entries
 
     def update_profile_image(self):
         if not self.profile_label:
@@ -1727,8 +1867,8 @@ class BarangayApp:
         except Exception as e:
             messagebox.showerror("Error", f"Failed to upload photo: {str(e)}")
 
-    def add_resident(self):
-        data = {key: entry.get().strip() for key, entry in self.entries.items()}
+    def add_resident(self, entries):
+        data = {key: entry.get().strip() for key, entry in entries.items()}
         required_fields = [
             "first_name", "middle_name", "last_name", "sex", "birthday",
             "place_of_birth", "citizenship", "religion", "contact_number", "province",
